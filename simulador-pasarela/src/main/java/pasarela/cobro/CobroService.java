@@ -3,7 +3,11 @@ package pasarela.cobro;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.math.BigDecimal;
 import java.time.ZoneOffset;
+import java.util.Arrays;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -37,6 +41,8 @@ public class CobroService {
     private final Duration demoraProcesamiento;
     private final Duration demoraReintento;
     private final int reintentos;
+    private final Set<BigDecimal> montosRechazados;
+    private final boolean rechazarTodos;
 
     public CobroService(
             CobroRepository cobros,
@@ -48,7 +54,9 @@ public class CobroService {
             @Value("${pasarela.reintentos:3}")
             int reintentos,
             @Value("${pasarela.reintento-ms:1000}")
-            long reintentoMs) {
+            long reintentoMs,
+            @Value("${pasarela.rechazar-montos:}")
+            String rechazarMontos) {
 
         if (demoraMs < 0 || reintentoMs < 0 || reintentos < 0) {
             throw new IllegalArgumentException(
@@ -61,6 +69,28 @@ public class CobroService {
         this.demoraProcesamiento = Duration.ofMillis(demoraMs);
         this.demoraReintento = Duration.ofMillis(reintentoMs);
         this.reintentos = reintentos;
+        this.rechazarTodos = "*".equals(rechazarMontos.trim());
+        this.montosRechazados = Arrays.stream(rechazarMontos.split(","))
+                .map(String::trim)
+                .filter(m -> !m.isEmpty() && !"*".equals(m))
+                .map(m -> new BigDecimal(m).stripTrailingZeros())
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
+    /**
+     * Regla de prueba: si no viene escenario y el monto está en
+     * PASARELA_RECHAZAR_MONTOS, el cobro se rechaza. "*" = todos. Vacío = nunca.
+     */
+    CobroRequest aplicarReglaRechazo(CobroRequest s) {
+        if (s.escenario() == null
+                && (rechazarTodos
+                    || montosRechazados.contains(s.monto().stripTrailingZeros()))) {
+            LOG.info("Regla de prueba: se rechaza el cobro del pedido {} (monto {})",
+                    s.pedidoId(), s.monto());
+            return new CobroRequest(s.pedidoId(), s.monto(), s.moneda(),
+                    s.metodoPago(), EscenarioCobro.RECHAZADO);
+        }
+        return s;
     }
 
     /**
@@ -69,6 +99,7 @@ public class CobroService {
      */
     public CobroResponse iniciar(CobroRequest solicitud) {
         Objects.requireNonNull(solicitud);
+        solicitud = aplicarReglaRechazo(solicitud);
 
         String transaccionId = UUID.randomUUID().toString();
 

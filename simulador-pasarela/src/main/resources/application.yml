@@ -22,6 +22,8 @@ pasarela:
   demora-ms: 2000
   # Reintentos si M1 no responde 200
   reintentos: 3
+  # Solo pruebas: montos que se rechazan si no viene escenario (ej. 77.13) o * para todos. Vacío = nunca
+  rechazar-montos: ${PASARELA_RECHAZAR_MONTOS:}
 
 management:
   endpoints:

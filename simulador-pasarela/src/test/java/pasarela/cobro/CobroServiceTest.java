@@ -236,7 +236,30 @@ class CobroServiceTest {
                 planificador,
                 2000,
                 reintentos,
-                1000);
+                1000,
+                "");
+    }
+
+    @org.junit.jupiter.api.Test
+    void reglaDePruebaRechazaSoloLosMontosConfigurados() {
+        CobroService servicio = new CobroService(
+                new CobroRepository(), org.mockito.Mockito.mock(VentasNotificacionClient.class),
+                org.mockito.Mockito.mock(org.springframework.scheduling.TaskScheduler.class),
+                0, 0, 0, " 77.13 , 5.5");
+        var base = new pasarela.cobro.dto.CobroRequest("P1", new java.math.BigDecimal("77.130"), "PEN", "TARJETA", null);
+        org.assertj.core.api.Assertions.assertThat(servicio.aplicarReglaRechazo(base).escenario())
+                .isEqualTo(EscenarioCobro.RECHAZADO);
+        var otro = new pasarela.cobro.dto.CobroRequest("P2", new java.math.BigDecimal("89.90"), "PEN", "TARJETA", null);
+        org.assertj.core.api.Assertions.assertThat(servicio.aplicarReglaRechazo(otro).escenario()).isNull();
+        var explicito = new pasarela.cobro.dto.CobroRequest("P3", new java.math.BigDecimal("77.13"), "PEN", "TARJETA", EscenarioCobro.APROBADO);
+        org.assertj.core.api.Assertions.assertThat(servicio.aplicarReglaRechazo(explicito).escenario())
+                .isEqualTo(EscenarioCobro.APROBADO);
+        CobroService todos = new CobroService(
+                new CobroRepository(), org.mockito.Mockito.mock(VentasNotificacionClient.class),
+                org.mockito.Mockito.mock(org.springframework.scheduling.TaskScheduler.class),
+                0, 0, 0, "*");
+        org.assertj.core.api.Assertions.assertThat(todos.aplicarReglaRechazo(otro).escenario())
+                .isEqualTo(EscenarioCobro.RECHAZADO);
     }
 
     private static CobroRequest solicitud(EscenarioCobro escenario) {
