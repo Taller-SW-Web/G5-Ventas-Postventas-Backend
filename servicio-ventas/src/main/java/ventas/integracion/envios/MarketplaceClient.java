@@ -64,18 +64,24 @@ public class MarketplaceClient {
         h.set(cabecera, authorization && !token.regionMatches(true, 0, "Bearer ", 0, 7) ? "Bearer " + token : token);
     }
 
+    /** Cabecera de trazas: un valor nuevo por intento; el eventId del payload no cambia entre reintentos (H-05). */
+    static final String CORRELACION = "X-Correlation-Id";
+
     public Envio notificar(UUID idEvento, String payloadJson) {
         if (simulado) {
             log.info("[simulado] aviso de envío {} a Marketplace", idEvento);
             return Envio.SIMULADO;
         }
+        String correlacion = "g5-h05-" + UUID.randomUUID();
         try {
             http.post()
                     .headers(this::autenticar)
+                    .header(CORRELACION, correlacion)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(payloadJson)
                     .retrieve()
                     .toBodilessEntity();
+            log.info("Aviso de envío a Marketplace: eventId={} correlationId={} resultado=ACEPTADO", idEvento, correlacion);
             return Envio.ACEPTADO;
         } catch (RestClientException e) {
             if (token.isEmpty()) {
@@ -84,7 +90,8 @@ public class MarketplaceClient {
             Envio envio = e instanceof HttpClientErrorException c && (c.getStatusCode() == HttpStatus.BAD_REQUEST
                     || c.getStatusCode() == HttpStatus.CONFLICT || c.getStatusCode() == HttpStatus.UNPROCESSABLE_ENTITY)
                     ? Envio.RECHAZADO : Envio.NO_DISPONIBLE;
-            log.warn("Aviso de envío {} a Marketplace: {} ({})", idEvento, envio, e.getMessage());
+            log.warn("Aviso de envío a Marketplace: eventId={} correlationId={} resultado={} ({})",
+                    idEvento, correlacion, envio, e.getMessage());
             return envio;
         }
     }

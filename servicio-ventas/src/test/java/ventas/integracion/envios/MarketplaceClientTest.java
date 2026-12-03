@@ -44,6 +44,25 @@ class MarketplaceClientTest {
     }
 
     @Test
+    void cadaIntentoLlevaUnCorrelationIdDistinto() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer servidor = MockRestServiceServer.bindTo(builder).build();
+        java.util.List<String> vistos = new java.util.ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            servidor.expect(requestTo(URL))
+                    .andExpect(r -> vistos.add(r.getHeaders().getFirst(MarketplaceClient.CORRELACION)))
+                    .andRespond(withServerError());
+        }
+        MarketplaceClient cliente = new MarketplaceClient(false, URL, builder, TokenServicio.sinCredenciales());
+        UUID mismoEvento = UUID.randomUUID();
+        cliente.notificar(mismoEvento, "{}");
+        cliente.notificar(mismoEvento, "{}");
+        servidor.verify();
+        assertThat(vistos).hasSize(2).allMatch(v -> v != null && v.startsWith("g5-h05-"));
+        assertThat(vistos.get(0)).isNotEqualTo(vistos.get(1));
+    }
+
+    @Test
     void enModoSimuladoNoLlama() {
         assertThat(new MarketplaceClient(true, URL, RestClient.builder(), TokenServicio.sinCredenciales())
                 .notificar(UUID.randomUUID(), "{}")).isEqualTo(Envio.SIMULADO);
