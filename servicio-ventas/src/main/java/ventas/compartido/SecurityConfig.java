@@ -72,7 +72,7 @@ public class SecurityConfig {
 
         http.authorizeHttpRequests(a -> a
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                .requestMatchers("/actuator/health").permitAll()
+                .requestMatchers("/actuator/health", "/actuator/info", "/actuator/prometheus").permitAll()  // métricas para monitoreo (Hito 6)
                 // Diseño de la API (Swagger UI): solo documentación, sin datos del negocio
                 .requestMatchers(HttpMethod.GET, "/swagger-ui.html", "/swagger-ui/**", "/openapi/**",
                         "/v3/api-docs/swagger-config").permitAll()

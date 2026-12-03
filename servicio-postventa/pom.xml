@@ -35,6 +35,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
+        <!-- Observabilidad (Hito 6): métricas en /actuator/prometheus -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
         <!-- Eventos de pedido de M1 por RabbitMQ (CloudAMQP), Hito 5. Solo se conecta con EVENTOS_ASINCRONOS=true -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
