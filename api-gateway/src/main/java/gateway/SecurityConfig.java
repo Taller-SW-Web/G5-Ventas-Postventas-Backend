@@ -42,7 +42,7 @@ public class SecurityConfig {
 
         http.authorizeExchange(a -> a
                 .pathMatchers(HttpMethod.OPTIONS).permitAll()
-                .pathMatchers("/actuator/health").permitAll()
+                .pathMatchers("/actuator/health", "/actuator/info", "/actuator/prometheus").permitAll()  // métricas para monitoreo (Hito 6)
                 // Catálogo de APIs (contratos OpenAPI de M1 y M2) publicado por el gateway
                 .pathMatchers(HttpMethod.GET, "/openapi/**").permitAll()
                 .anyExchange().authenticated())

@@ -29,4 +29,17 @@ management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,info,metrics,prometheus   # Hito 6: observabilidad (nunca env, beans ni heapdump)
+  info:
+    env:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}   # etiqueta para separar los 4 servicios en el dashboard
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true             # histograma para latencia p95/p99
+info:
+  app:
+    name: ${spring.application.name}
+    grupo: G5 Ventas y Postventa
