@@ -113,6 +113,10 @@ management:
     distribution:
       percentiles-histogram:
         http.server.requests: true             # histograma para latencia p95/p99
+# Hito 6: usuario y clave para leer /actuator/prometheus (Grafana Cloud). Vacíos = endpoint abierto
+metricas:
+  usuario: ${METRICAS_USUARIO:}
+  clave: ${METRICAS_CLAVE:}
 info:
   app:
     name: ${spring.application.name}
