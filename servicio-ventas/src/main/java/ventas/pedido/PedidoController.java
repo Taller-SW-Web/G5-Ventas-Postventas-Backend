@@ -138,8 +138,12 @@ public class PedidoController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
             @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "10") int pageSize) {
-        return ResponseEntity.ok(pedidoService.listarMios(clienteDelToken(jwt), estado, desde, hasta, page, pageSize));
+            @RequestParam(defaultValue = "10") int pageSize,
+            @RequestParam(defaultValue = "false") boolean incluirItems) {
+        UUID cliente = clienteDelToken(jwt);
+        return ResponseEntity.ok(incluirItems
+                ? pedidoService.listarMios(cliente, estado, desde, hasta, page, pageSize, true)
+                : pedidoService.listarMios(cliente, estado, desde, hasta, page, pageSize));
     }
 
     /**

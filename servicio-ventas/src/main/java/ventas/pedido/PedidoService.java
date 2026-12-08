@@ -52,6 +52,16 @@ public class PedidoService {
     @Transactional(readOnly = true)
     public MisPedidosResponse listarMios(UUID clienteId, EstadoPedido estado, LocalDate desde, LocalDate hasta,
                                          int page, int pageSize) {
+        return listarMios(clienteId, estado, desde, hasta, page, pageSize, false);
+    }
+
+    /**
+     * 1.4b con incluirItems (pedido de G1, F-028): cada pedido de la página trae sus líneas (sku, descripción,
+     * cantidad, precio cobrado y productoId), con los mismos filtros, paginación y titularidad.
+     */
+    @Transactional(readOnly = true)
+    public MisPedidosResponse listarMios(UUID clienteId, EstadoPedido estado, LocalDate desde, LocalDate hasta,
+                                         int page, int pageSize, boolean incluirItems) {
         if (page < 1) {
             throw new SolicitudInvalidaException("PAGINACION_INVALIDA", "page debe ser 1 o mayor");
         }
@@ -73,7 +83,7 @@ public class PedidoService {
                     : pedidos.findByIdClienteAndEstado(clienteId, estado, pagina);
         }
         return new MisPedidosResponse(
-                resultado.getContent().stream().map(PedidoService::resumen).toList(),
+                resultado.getContent().stream().map(p -> incluirItems ? resumenConItems(p) : resumen(p)).toList(),
                 resultado.getTotalElements(), page, pageSize);
     }
 
@@ -190,6 +200,15 @@ public class PedidoService {
                 .toList();
         return new KpisVentasResponse(desde, hasta, canal, monto, vendidos, ticket, total, entregados, anulados,
                 serie, porCanal);
+    }
+
+    static PedidoResumen resumenConItems(Pedido p) {
+        return new PedidoResumen(p.getCodigo(), p.getCanal(), p.getEstado(), p.getTotal(), p.getMoneda(),
+                p.getCreadoEn(), p.getNombreContacto(),
+                p.getDetalles().stream()
+                        .map(d -> new ventas.pedido.dto.PedidoDetalle.Item(d.getIdProducto(), d.getSku(),
+                                d.getDescripcion(), d.getCantidad(), d.getPrecioUnitario()))
+                        .toList());
     }
 
     static PedidoResumen resumen(Pedido p) {

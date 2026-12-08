@@ -133,6 +133,29 @@ class MisPedidosSeguridadTest {
     }
 
     @Test
+    void conIncluirItemsUsaLaVarianteConLineasYSinElNoMuestraItems() throws Exception {
+        var conLineas = new ventas.pedido.dto.PedidoResumen("PED-2026-00126", CanalVenta.MARKETPLACE, EstadoPedido.PAGADO,
+                new java.math.BigDecimal("89.90"), "PEN", null, null,
+                List.of(new ventas.pedido.dto.PedidoDetalle.Item("32a4172c-81b2-b643-1d0f-ae66f627f2ef", "ADI-ENT22-AZU-M",
+                        null, 1, new java.math.BigDecimal("79.90"))));
+        when(pedidoService.listarMios(eq(CLIENTE), isNull(), isNull(), isNull(), eq(1), eq(10), eq(true)))
+                .thenReturn(new MisPedidosResponse(List.of(conLineas), 1, 1, 10));
+        mvc.perform(get("/api/v1/pedidos/me").param("incluirItems", "true")
+                        .header("Authorization", "Bearer " + usuario(ISSUER, List.of("CLIENTE"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].items[0].sku").value("ADI-ENT22-AZU-M"))
+                .andExpect(jsonPath("$.items[0].items[0].productoId").value("32a4172c-81b2-b643-1d0f-ae66f627f2ef"));
+
+        var sinLineas = new ventas.pedido.dto.PedidoResumen("PED-2026-00126", CanalVenta.MARKETPLACE, EstadoPedido.PAGADO,
+                new java.math.BigDecimal("89.90"), "PEN", null, null);
+        when(pedidoService.listarMios(eq(CLIENTE), isNull(), isNull(), isNull(), eq(1), eq(10)))
+                .thenReturn(new MisPedidosResponse(List.of(sinLineas), 1, 1, 10));
+        mvc.perform(get("/api/v1/pedidos/me").header("Authorization", "Bearer " + usuario(ISSUER, List.of("CLIENTE"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].items").doesNotExist());
+    }
+
+    @Test
     void filtroPorFechasLlegaAlServicio() throws Exception {
         when(pedidoService.listarMios(eq(CLIENTE), eq(EstadoPedido.ENTREGADO), eq(java.time.LocalDate.parse("2026-10-01")),
                 eq(java.time.LocalDate.parse("2026-10-31")), eq(2), eq(5)))
