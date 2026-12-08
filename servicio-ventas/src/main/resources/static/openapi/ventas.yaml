@@ -291,6 +291,12 @@ paths:
           in: query
           description: Registros por página (1 a 50).
           schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+        - name: incluirItems
+          in: query
+          description: |
+            Opcional (pedido de Marketplace, F-028). Con true, cada pedido trae `items` con sus líneas
+            (productoId, sku, descripcion, cantidad y precioUnitario cobrado). Sin el parámetro la respuesta no cambia.
+          schema: { type: boolean, default: false }
       responses:
         '200':
           description: Página de pedidos del cliente.
@@ -1248,6 +1254,17 @@ components:
         moneda: { type: string }
         fechaCreacion: { type: string, format: date-time }
         nombreCliente: { type: [string, 'null'] }
+        items:
+          description: Solo en 1.4b con incluirItems=true. Líneas del pedido con el precio cobrado.
+          type: array
+          items:
+            type: object
+            properties:
+              productoId: { type: string }
+              sku: { type: string }
+              descripcion: { type: [string, 'null'] }
+              cantidad: { type: integer }
+              precioUnitario: { type: number }
     ListadoPedidos:
       type: object
       properties:

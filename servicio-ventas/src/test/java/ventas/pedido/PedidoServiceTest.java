@@ -58,6 +58,31 @@ class PedidoServiceTest {
     }
 
     @Test
+    void conIncluirItemsCadaPedidoTraeSusLineasYSinElNo() {
+        Pedido p = pedido();
+        DetallePedido d = new DetallePedido();
+        d.setIdProducto("32a4172c-81b2-b643-1d0f-ae66f627f2ef");
+        d.setSku("ADI-ENT22-AZU-M");
+        d.setDescripcion("adidas Entrada 22 azul talla M");
+        d.setCantidad(1);
+        d.setPrecioUnitario(new BigDecimal("79.90"));
+        p.agregarDetalle(d);
+        when(pedidos.findByIdCliente(eq(CLIENTE), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(p), Pageable.ofSize(10), 1));
+
+        MisPedidosResponse con = servicio.listarMios(CLIENTE, null, null, null, 1, 10, true);
+        assertThat(con.items()).singleElement().satisfies(r -> assertThat(r.items()).singleElement().satisfies(i -> {
+            assertThat(i.sku()).isEqualTo("ADI-ENT22-AZU-M");
+            assertThat(i.productoId()).isEqualTo("32a4172c-81b2-b643-1d0f-ae66f627f2ef");
+            assertThat(i.cantidad()).isEqualTo(1);
+            assertThat(i.precioUnitario()).isEqualByComparingTo("79.90");
+        }));
+
+        MisPedidosResponse sin = servicio.listarMios(CLIENTE, null, 1, 10);
+        assertThat(sin.items()).singleElement().satisfies(r -> assertThat(r.items()).isNull());
+    }
+
+    @Test
     void pageEmpiezaEnUnoYSeConvierteAPaginaCeroDeSpring() {
         when(pedidos.findByIdCliente(eq(CLIENTE), any(Pageable.class))).thenReturn(Page.empty());
         servicio.listarMios(CLIENTE, null, 3, 20);
