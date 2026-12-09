@@ -69,6 +69,27 @@ class TokenServicioTest {
     }
 
     @Test
+    void conClaveDeLaPasarelaDeG7EnviaLaCabeceraDeSuscripcionYSinEllaNo() {
+        tokens.setClaveApim("clave-g5");
+        seguridad.expect(requestTo(URL))
+                .andExpect(org.springframework.test.web.client.match.MockRestRequestMatchers
+                        .header(TokenServicio.CABECERA_APIM, "clave-g5"))
+                .andRespond(withSuccess(RESPUESTA.formatted("tok-1"), MediaType.APPLICATION_JSON));
+        assertThat(tokens.token()).contains("tok-1");
+        seguridad.verify();
+    }
+
+    @Test
+    void sinClaveDeLaPasarelaNoEnviaLaCabecera() {
+        seguridad.expect(requestTo(URL))
+                .andExpect(org.springframework.test.web.client.match.MockRestRequestMatchers
+                        .headerDoesNotExist(TokenServicio.CABECERA_APIM))
+                .andRespond(withSuccess(RESPUESTA.formatted("tok-1"), MediaType.APPLICATION_JSON));
+        assertThat(tokens.token()).contains("tok-1");
+        seguridad.verify();
+    }
+
+    @Test
     void unSoloTokenSeReusaHastaUnMinutoAntesDeQueVenza() {
         seguridad.expect(once(), requestTo(URL)).andRespond(withSuccess(RESPUESTA.formatted("tok-1"), MediaType.APPLICATION_JSON));
         seguridad.expect(once(), requestTo(URL)).andRespond(withSuccess(RESPUESTA.formatted("tok-2"), MediaType.APPLICATION_JSON));

@@ -28,6 +28,16 @@ import org.springframework.web.client.RestClientException;
 @Component
 public class TokenServicio {
 
+    /** Pasarela de G7 en Azure APIM (09/12): si está configurada, cada pedido de token lleva la cabecera de suscripción. */
+    static final String CABECERA_APIM = "Ocp-Apim-Subscription-Key";
+
+    private String claveApim = "";
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setClaveApim(@org.springframework.beans.factory.annotation.Value("${pasarela.apim-key:}") String clave) {
+        this.claveApim = clave == null ? "" : clave.trim();
+    }
+
     private static final Logger LOG =
             LoggerFactory.getLogger(TokenServicio.class);
 
@@ -114,6 +124,7 @@ public class TokenServicio {
         try {
             Respuesta respuesta = http.post()
                     .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                    .headers(h -> { if (!claveApim.isEmpty()) h.set(CABECERA_APIM, claveApim); })
                     .body(formulario)
                     .retrieve()
                     .body(Respuesta.class);

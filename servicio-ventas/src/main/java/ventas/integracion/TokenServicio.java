@@ -30,6 +30,16 @@ import org.springframework.web.client.RestClientException;
 @Component
 public class TokenServicio {
 
+    /** Pasarela de G7 en Azure APIM (09/12): si está configurada, cada pedido de token lleva la cabecera de suscripción. */
+    static final String CABECERA_APIM = "Ocp-Apim-Subscription-Key";
+
+    private String claveApim = "";
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setClaveApim(@org.springframework.beans.factory.annotation.Value("${seguridad.apim-key:}") String clave) {
+        this.claveApim = clave == null ? "" : clave.trim();
+    }
+
     /** Antes de este margen se pide uno nuevo, para que no venza a mitad de una llamada. */
     private static final Duration MARGEN = Duration.ofMinutes(1);
     /** Seguridad emite tokens de 1 hora; se usa si la respuesta no trae expiresIn. */
@@ -101,6 +111,7 @@ public class TokenServicio {
         try {
             Respuesta r = http.post()
                     .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                    .headers(h -> { if (!claveApim.isEmpty()) h.set(CABECERA_APIM, claveApim); })
                     .body(form)
                     .retrieve()
                     .body(Respuesta.class);

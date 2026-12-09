@@ -60,6 +60,7 @@ seguridad:
   # Token de servicio de modulo-ventas para llamar a M2, Productos y Despacho (client_credentials).
   # Sin client-secret las llamadas salen sin token. El secreto va solo en el .env
   token-url: ${SECURITY_TOKEN_URL:http://localhost:8080/api/v1/auth/token}
+  apim-key: ${SECURITY_APIM_KEY:}   # clave de suscripción de la pasarela de G7 (Azure APIM); vacía = URL directa de Render
   client-id: ${SECURITY_CLIENT_ID:modulo-ventas}
   client-secret: ${SECURITY_CLIENT_SECRET:}
 
