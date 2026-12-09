@@ -124,7 +124,20 @@ public class EventoDespachoService {
                 }
                 yield "Fecha estimada de entrega actualizada";
             }
-            case DESPACHO_ASIGNADO, DESPACHO_FALLIDO, DESPACHO_CANCELADO -> "Evento registrado; no cambia el estado del pedido";
+            case DESPACHO_ASIGNADO -> {
+                Object programada = ev.datos() == null ? null : ev.datos().get("fechaProgramada");
+                if (programada != null && !programada.toString().isBlank()) {
+                    try {
+                        p.setFechaEstimadaEntrega(fecha(programada.toString()));
+                        pedidos.save(p);
+                        yield "Evento registrado; fecha estimada de entrega guardada";
+                    } catch (SolicitudInvalidaException e) {
+                        log.warn("Evento {} {} de {}: fechaProgramada inválida ({})", ev.tipo(), ev.idEvento(), p.getCodigo(), programada);
+                    }
+                }
+                yield "Evento registrado; no cambia el estado del pedido";
+            }
+            case DESPACHO_FALLIDO, DESPACHO_CANCELADO -> "Evento registrado; no cambia el estado del pedido";
         };
         log.info("Evento {} {} de {}: {}", ev.tipo(), ev.idEvento(), p.getCodigo(), mensaje);
         return new Hecho(new EventoDespachoResponse(ev.idEvento(), p.getCodigo(), p.getEstado(), false, mensaje), anulacionId);
@@ -176,14 +189,18 @@ public class EventoDespachoService {
         if (valor == null || valor.toString().isBlank()) {
             throw new SolicitudInvalidaException("DATOS_INVALIDOS", "DESPACHO_REPROGRAMADO exige datos.nuevaFechaProgramada");
         }
-        String texto = valor.toString();
+        return fecha(valor.toString());
+    }
+
+    /** Fecha de G2: con hora (ISO) o solo fecha (YYYY-MM-DD, se guarda a las 00:00 UTC del mismo día). */
+    static OffsetDateTime fecha(String texto) {
         try {
             return OffsetDateTime.parse(texto);
         } catch (DateTimeParseException e) {
             try {
                 return LocalDate.parse(texto).atStartOfDay().atOffset(ZoneOffset.UTC);
             } catch (DateTimeParseException e2) {
-                throw new SolicitudInvalidaException("DATOS_INVALIDOS", "nuevaFechaProgramada no es una fecha ISO: " + texto);
+                throw new SolicitudInvalidaException("DATOS_INVALIDOS", "La fecha de Despacho no es una fecha ISO: " + texto);
             }
         }
     }

@@ -127,6 +127,18 @@ public class DespachoPedidoService {
 
     private DespachoPedidoResponse listo(String pedidoId, Respuesta r, String mensaje) {
         log.info("Paquete sellado de {}: {} ({})", pedidoId, r.resultado(), r.idDespacho());
+        if (r.fechaProgramada() != null) {
+            try {
+                java.time.OffsetDateTime fecha = EventoDespachoService.fecha(r.fechaProgramada());
+                transaccion.executeWithoutResult(estado -> {
+                    Pedido p = buscar(pedidoId);
+                    p.setFechaEstimadaEntrega(fecha);
+                    pedidos.save(p);
+                });
+            } catch (RuntimeException e) {
+                log.warn("Fecha programada de Despacho inválida para {}: {}", pedidoId, r.fechaProgramada());
+            }
+        }
         return new DespachoPedidoResponse(pedidoId, EstadoPedido.EN_PREPARACION, r.idDespacho(), mensaje);
     }
 

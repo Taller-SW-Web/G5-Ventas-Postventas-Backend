@@ -122,6 +122,14 @@ class EventoDespachoServiceTest {
     }
 
     @Test
+    void asignadoConFechaProgramadaGuardaLaFechaEstimadaSinCambiarElEstado() {
+        pedido.setEstado(EstadoPedido.EN_PREPARACION);
+        servicio.procesar(evento("e9", TipoEventoDespacho.DESPACHO_ASIGNADO, Map.of("fechaProgramada", "2026-09-25")));
+        assertThat(pedido.getFechaEstimadaEntrega().toLocalDate()).isEqualTo(java.time.LocalDate.parse("2026-09-25"));
+        verify(maquina, never()).cambiar(any(), any(), any(), any(), any());
+    }
+
+    @Test
     void trasUnFallidoLosAsignadoYEnCaminoRepetidosNoCambianNadaYLuegoEntrega() {
         pedido.setEstado(EstadoPedido.DESPACHADO);
         servicio.procesar(evento("e1", TipoEventoDespacho.DESPACHO_FALLIDO, null));

@@ -52,13 +52,14 @@ class DespachoClientTest {
                 .andExpect(jsonPath("$.lineas[0].sku").value("SKU-AUR-01"))
                 .andExpect(jsonPath("$.lineas[0].cantidad").value(2))
                 .andRespond(withStatus(HttpStatus.CREATED).contentType(MediaType.APPLICATION_JSON)
-                        .body("{\"idDespacho\": \"DESP-00412\", \"estado\": \"PENDIENTE_ASIGNACION\"}"));
+                        .body("{\"idDespacho\": \"DESP-00412\", \"estado\": \"PENDIENTE_ASIGNACION\", \"fechaProgramada\": \"2026-12-12\"}"));
 
         DespachoClient.Respuesta r = cliente.crear(solicitud());
 
         servidor.verify();
         assertThat(r.resultado()).isEqualTo(Resultado.CREADO);
         assertThat(r.idDespacho()).isEqualTo("DESP-00412");
+        assertThat(r.fechaProgramada()).isEqualTo("2026-12-12");
     }
 
     @Test
