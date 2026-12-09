@@ -1211,6 +1211,10 @@ components:
               oneOf:
                 - $ref: '#/components/schemas/EstadoPago'
                 - type: 'null'
+            subtotal: { type: [number, 'null'], description: 'Suma de precio x cantidad al momento de la compra.' }
+            descuentoCupon: { type: number, description: 'Descuento aplicado al comprar. Siempre presente; 0 si no hubo cupón.' }
+            costoEnvio: { type: [number, 'null'], description: 'Costo de envío cobrado. total = subtotal - descuentoCupon + costoEnvio.' }
+            codigoCupon: { type: [string, 'null'], description: 'Cupón usado; null si no hubo.' }
         envio:
           type: object
           properties:
