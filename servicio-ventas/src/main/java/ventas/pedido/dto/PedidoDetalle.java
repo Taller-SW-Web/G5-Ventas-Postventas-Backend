@@ -37,7 +37,17 @@ public record PedidoDetalle(
      * el pedido no tiene fila de pago). Un pedido ANULADO puede tener el cobro CONFIRMADO si la pasarela lo confirmó
      * después de la anulación (1.2): M2 lo usa para aceptar el reembolso sin deducirlo del historial.
      */
-    public record Pago(BigDecimal total, String moneda, String metodoPago, EstadoPago estado) {}
+    /**
+     * Montos guardados al crear el pedido (pedido de G1 para su detalle): total = subtotal - descuentoCupon + costoEnvio.
+     * descuentoCupon siempre viene (0 si no hubo cupón); codigoCupon es null sin cupón.
+     */
+    public record Pago(BigDecimal total, String moneda, String metodoPago, EstadoPago estado,
+                       BigDecimal subtotal, BigDecimal descuentoCupon, BigDecimal costoEnvio, String codigoCupon) {
+
+        public Pago(BigDecimal total, String moneda, String metodoPago, EstadoPago estado) {
+            this(total, moneda, metodoPago, estado, null, BigDecimal.ZERO, null, null);
+        }
+    }
 
     /** tiendaId solo en RETAIL (acuerdo G4). fechaEstimadaEntrega la fija Despacho al reprogramar (G2 D3). */
     public record Envio(String modalidad, String direccion, String distrito, String tiendaId,

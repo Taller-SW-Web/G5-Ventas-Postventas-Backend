@@ -147,7 +147,8 @@ class PedidoControllerTest {
                 "PED-2026-00981", CanalVenta.CHATBOT, EstadoPedido.ENTREGADO, ventas.pedido.TipoPedido.VENTA,
                 new PedidoDetalle.Contacto(java.util.UUID.fromString("11111111-1111-1111-1111-111111111111"),
                         "Juan", "DNI", "72458912", "j@x.com", null),
-                new PedidoDetalle.Pago(new BigDecimal("129.90"), "PEN", "TARJETA_CREDITO", EstadoPago.CONFIRMADO),
+                new PedidoDetalle.Pago(new BigDecimal("129.90"), "PEN", "TARJETA_CREDITO", EstadoPago.CONFIRMADO,
+                        new BigDecimal("124.90"), new BigDecimal("5.00"), new BigDecimal("10.00"), "ENTRENA5"),
                 new PedidoDetalle.Envio("DELIVERY", "Av. La Marina 1234", "San Miguel", null, "Lima", "Lima", null, null),
                 java.util.List.of(new PedidoDetalle.Item("PROD-101", "SKU-AUR-01", "Audífonos", 1, new BigDecimal("129.90"))),
                 OffsetDateTime.parse("2026-09-23T00:05:00Z"), OffsetDateTime.parse("2026-09-25T10:00:00Z"),
@@ -161,6 +162,10 @@ class PedidoControllerTest {
                 .andExpect(jsonPath("$.tipo").value("VENTA"))
                 .andExpect(jsonPath("$.contacto.clienteId").value("11111111-1111-1111-1111-111111111111"))
                 .andExpect(jsonPath("$.pago.metodoPago").value("TARJETA_CREDITO"))
+                .andExpect(jsonPath("$.pago.subtotal").value(124.90))
+                .andExpect(jsonPath("$.pago.descuentoCupon").value(5.00))
+                .andExpect(jsonPath("$.pago.costoEnvio").value(10.00))
+                .andExpect(jsonPath("$.pago.codigoCupon").value("ENTRENA5"))
                 .andExpect(jsonPath("$.items[0].productoId").value("PROD-101"))
                 .andExpect(jsonPath("$.historialEstados[0].actor").value("CANAL_CHATBOT"))
                 .andExpect(jsonPath("$.ultimaActualizacion").value("2026-09-25T10:00:00Z"));

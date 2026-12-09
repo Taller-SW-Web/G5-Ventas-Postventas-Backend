@@ -60,7 +60,9 @@ public class ConsultarPedidoService {
                 new PedidoDetalle.Contacto(p.getIdCliente(), p.getNombreContacto(), p.getTipoDocumento(),
                         p.getNumeroDocumento(), p.getEmail(), p.getTelefono()),
                 new PedidoDetalle.Pago(p.getTotal(), p.getMoneda().trim(), pago.map(Pago::getMetodo).orElse(null),
-                        pago.map(Pago::getEstado).orElse(null)),
+                        pago.map(Pago::getEstado).orElse(null), p.getSubtotal(),
+                        p.getDescuento() == null ? java.math.BigDecimal.ZERO : p.getDescuento(),
+                        p.getCostoEnvio(), p.getCodigoCupon()),
                 new PedidoDetalle.Envio(p.getModalidadEnvio(), p.getDireccion(), p.getDistrito(), p.getTiendaId(),
                         p.getDepartamento(), p.getProvincia(), p.getReferenciaEnvio(), p.getFechaEstimadaEntrega()),
                 p.getDetalles().stream()
