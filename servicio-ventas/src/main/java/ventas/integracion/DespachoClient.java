@@ -41,7 +41,12 @@ public class DespachoClient {
      */
     public enum Resultado { CREADO, YA_EXISTIA, SIN_COBERTURA, RECHAZADO, NO_DISPONIBLE, SIMULADO }
 
-    public record Respuesta(Resultado resultado, String idDespacho, String code, String detalle) {}
+    /** fechaProgramada: fecha estimada que G2 devuelve en la raíz al crear el despacho (YYYY-MM-DD, hora de Lima). */
+    public record Respuesta(Resultado resultado, String idDespacho, String code, String detalle, String fechaProgramada) {
+        public Respuesta(Resultado resultado, String idDespacho, String code, String detalle) {
+            this(resultado, idDespacho, code, detalle, null);
+        }
+    }
 
     /**
      * CANCELADO: 2xx, Despacho ya no lo entrega. SIN_DESPACHO: 404, el pedido todavía no tenía despacho.
@@ -96,7 +101,7 @@ public class DespachoClient {
                     .retrieve()
                     .toEntity(String.class);
             Resultado resultado = r.getStatusCode().isSameCodeAs(HttpStatus.OK) ? Resultado.YA_EXISTIA : Resultado.CREADO;
-            return new Respuesta(resultado, idDespacho(r.getBody()), null, null);
+            return new Respuesta(resultado, idDespacho(r.getBody()), null, null, campo(r.getBody(), "fechaProgramada"));
         } catch (HttpStatusCodeException e) {
             tokens.revisar(e);
             String code = code(e.getResponseBodyAsString());
@@ -198,6 +203,16 @@ public class DespachoClient {
             return new UUID(b.getLong(), b.getLong()).toString();
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);   // SHA-256 siempre existe en la JVM
+        }
+    }
+
+    private static String campo(String cuerpo, String nombre) {
+        try {
+            com.fasterxml.jackson.databind.JsonNode n = cuerpo == null || cuerpo.isBlank() ? null
+                    : new com.fasterxml.jackson.databind.ObjectMapper().readTree(cuerpo);
+            return n != null && n.hasNonNull(nombre) ? n.get(nombre).asText() : null;
+        } catch (Exception e) {
+            return null;
         }
     }
 
