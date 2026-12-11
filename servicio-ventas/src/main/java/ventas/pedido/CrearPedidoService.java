@@ -111,7 +111,7 @@ public class CrearPedidoService {
             return;
         }
         String codigo = req.pago().pedidoOrigenId().trim().toUpperCase();
-        Pedido origen = pedidos.findByCodigo(codigo).orElseThrow(() -> new NoProcesableException(
+        Pedido origen = pedidos.findConDetallesByCodigo(codigo).orElseThrow(() -> new NoProcesableException(
                 "PEDIDO_ORIGEN_NO_ENCONTRADO", "El pedido de la prenda devuelta no existe: " + codigo));
         if (origen.getEstado() != EstadoPedido.ENTREGADO) {
             throw new NoProcesableException("PEDIDO_ORIGEN_NO_ENTREGADO",

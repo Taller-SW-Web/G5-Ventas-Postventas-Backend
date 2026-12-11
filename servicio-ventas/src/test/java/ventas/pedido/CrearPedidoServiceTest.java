@@ -183,7 +183,7 @@ class CrearPedidoServiceTest {
     @Test
     void cambioDePrendaGuardaElCreditoYElPedidoOrigen() {
         when(pedidos.findByIdempotencyKey(CLAVE)).thenReturn(Optional.empty());
-        when(pedidos.findByCodigo("PED-2026-00076")).thenReturn(Optional.of(origenEntregado("SKU-AUR-01", 1)));
+        when(pedidos.findConDetallesByCodigo("PED-2026-00076")).thenReturn(Optional.of(origenEntregado("SKU-AUR-01", 1)));
         conIdGenerado(15);
 
         servicio.crear(CLAVE, ValidadorPedidoTest.cambio("100.00", "29.90", null, null, "ped-2026-00076"));
@@ -202,20 +202,20 @@ class CrearPedidoServiceTest {
     @Test
     void cambioConPedidoOrigenInexistenteONoEntregadoSeRechaza() {
         when(pedidos.findByIdempotencyKey(CLAVE)).thenReturn(Optional.empty());
-        when(pedidos.findByCodigo("PED-2026-00076")).thenReturn(Optional.empty());
+        when(pedidos.findConDetallesByCodigo("PED-2026-00076")).thenReturn(Optional.empty());
         assertThatThrownBy(() -> servicio.crear(CLAVE,
                 ValidadorPedidoTest.cambio("129.90", null, null, null, "PED-2026-00076")))
                 .extracting("codigo").isEqualTo("PEDIDO_ORIGEN_NO_ENCONTRADO");
 
         Pedido pagado = new Pedido();
         pagado.setEstado(EstadoPedido.PAGADO);
-        when(pedidos.findByCodigo("PED-2026-00076")).thenReturn(Optional.of(pagado));
+        when(pedidos.findConDetallesByCodigo("PED-2026-00076")).thenReturn(Optional.of(pagado));
         assertThatThrownBy(() -> servicio.crear(CLAVE,
                 ValidadorPedidoTest.cambio("129.90", null, null, null, "PED-2026-00076")))
                 .extracting("codigo").isEqualTo("PEDIDO_ORIGEN_NO_ENTREGADO");
 
         // La prenda devuelta no es de ese pedido
-        when(pedidos.findByCodigo("PED-2026-00076")).thenReturn(Optional.of(origenEntregado("OTRO-SKU", 1)));
+        when(pedidos.findConDetallesByCodigo("PED-2026-00076")).thenReturn(Optional.of(origenEntregado("OTRO-SKU", 1)));
         assertThatThrownBy(() -> servicio.crear(CLAVE,
                 ValidadorPedidoTest.cambio("129.90", null, null, null, "PED-2026-00076")))
                 .extracting("codigo").isEqualTo("ITEM_DEVUELTO_INVALIDO");
