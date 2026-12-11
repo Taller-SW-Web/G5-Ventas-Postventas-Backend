@@ -133,6 +133,8 @@ public class ProductosClient {
         try {
             http.post().uri("/api/v1/inventario/reintegros")
                     .headers(h -> tokenServicio.authorization().ifPresent(t -> h.set(HttpHeaders.AUTHORIZATION, t)))
+                    // G6 exige Idempotency-Key en /reintegros (400 VALIDACION sin ella); mismo valor que operation_id
+                    .header("Idempotency-Key", operationId.toString())
                     .body(cuerpo)
                     .retrieve()
                     .toBodilessEntity();

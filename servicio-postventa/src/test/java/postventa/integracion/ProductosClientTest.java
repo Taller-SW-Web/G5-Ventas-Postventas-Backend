@@ -36,6 +36,7 @@ class ProductosClientTest {
         g6.expect(requestTo("http://productos/api/v1/inventario/reintegros"))
                 .andExpect(method(HttpMethod.POST))
                 .andExpect(header("Authorization", "Bearer token-m2"))
+                .andExpect(header("Idempotency-Key", OPERACION.toString()))
                 .andExpect(content().json("""
                         {"operation_id":"0b6c2f4e-1a2b-4c3d-9e8f-123456789abc","order_id":"PED-2026-00981",
                          "source_ref":"DEV-2026-0042","reason":"DEVOLUCION_ACEPTADA",
