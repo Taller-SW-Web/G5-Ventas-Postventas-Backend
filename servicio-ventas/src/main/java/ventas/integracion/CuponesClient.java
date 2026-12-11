@@ -32,7 +32,9 @@ import org.springframework.web.client.RestClientException;
  *   el resultado llega por po.sales.q.
  * El consumo se pide después de que la reserva queda creada y antes de habilitar el pago; la restauración, cuando
  * un pedido con cupón se anula. customer_ref = contacto.clienteId (sub de Seguridad).
- * Con integracion.simulado=true no se llama a nadie: consumir() devuelve al instante el "completed" simulado.
+ * Con integracion.cupones-simulado=true no se llama a nadie: consumir() devuelve al instante el "completed" simulado.
+ * Por defecto sigue a integracion.simulado; CUPONES_SIMULADO=true deja solo los cupones simulados mientras la reserva
+ * de stock ya va contra Productos real (mientras G7 no habilite a promotions-svc para leer la evidencia del cupón).
  */
 @Slf4j
 @Component
@@ -74,7 +76,7 @@ public class CuponesClient {
     }
 
     @Autowired
-    public CuponesClient(@Value("${integracion.simulado:true}") boolean simulado,
+    public CuponesClient(@Value("${integracion.cupones-simulado:${integracion.simulado:true}}") boolean simulado,
                          @Value("${integracion.productos-transporte:http}") String transporte,
                          @Value("${integracion.productos-comandos:po.commands.x}") String exchange,
                          @Value("${integracion.productos-url:http://localhost:8090}") String url,

@@ -9,7 +9,7 @@ x-anclas:
 
 info:
   title: 'API de Ventas (M1): Pedidos y Anulaciones'
-  version: 1.10.0
+  version: 1.11.0
   description: |
     **Módulo D, Ventas y Postventa (G5).** Este servicio es el único dueño del estado del pedido.
     El detalle de Postventa (devoluciones, reembolsos, reclamos) está en la API de M2.
@@ -401,9 +401,11 @@ paths:
 
         - Usuario CLIENTE: Solo sus propios pedidos.
         - Usuario ADMIN_VENTAS: Cualquier pedido.
-        - Servicio con scope ventas:pedidos:consultar: Cualquier pedido (modulo-postventa).
+        - Servicio con scope ventas:pedidos:consultar: Cualquier pedido (modulo-postventa; modulo-chatbot solo para
+          conciliar una anulación tras 409 PEDIDO_NO_ANULABLE). modulo-retail solo ve sus pedidos (canal RETAIL o con
+          retiro en tienda); los demás responden 404 PEDIDO_NO_ENCONTRADO.
 
-        Un token de servicio de canal no tiene acceso: para mostrarle el estado al cliente, usa el token del cliente.
+        Para mostrarle el estado al cliente, el canal usa el token del cliente.
       security:
         - TokenUsuario: [CLIENTE, ADMIN_VENTAS]
         - TokenServicio: ['ventas:pedidos:consultar']

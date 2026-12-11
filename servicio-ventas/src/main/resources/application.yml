@@ -67,6 +67,7 @@ seguridad:
 integracion:
   simulado: ${INTEGRACION_SIMULADA:true}
   productos-url: ${PRODUCTOS_URL:http://localhost:8090}     # Módulo F (G6), reserva de stock
+  cupones-simulado: ${CUPONES_SIMULADO:${INTEGRACION_SIMULADA:true}}   # true: el cupón se aplica sin Productos aunque el stock vaya real
   pasarela-url: ${PASARELA_URL:http://localhost:8083}      # simulador-pasarela (cobro de MARKETPLACE)
   postventa-url: ${POSTVENTA_URL:http://localhost:8082}     # M2: reembolsos (2.6) y eventos (2.13)
   postventa-simulado: ${POSTVENTA_SIMULADO:${INTEGRACION_SIMULADA:true}}   # false: llama a M2 aunque Productos siga simulado
